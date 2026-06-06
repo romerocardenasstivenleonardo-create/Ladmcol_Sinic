@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LADMCOL SINIC - Gestión Catastral + Aprende</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🏛️ Sistema de Información Catastral - LADMCOL SINIC V1.0</h1>
+        
+        <!-- PESTAÑAS PRINCIPALES (DOS GRANDES SECCIONES) -->
+        <div class="tabs-principales">
+            <button class="tab-principal active" data-seccion="api">🗄️ Gestión de Datos (API)</button>
+            <button class="tab-principal" data-seccion="aprende">📚 Aprende</button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 1: API (CRUDs + MAPA) -->
+        <!-- ============================================ -->
+        <div id="seccion-api" class="seccion active">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="mapa">🗺️ Mapa</button>
+                <button class="tab-btn" data-tab="unidades-administrativas">🏛️ Unidades Administrativas</button>
+                <button class="tab-btn" data-tab="unidades-espaciales">🏠 Unidades Espaciales</button>
+                <button class="tab-btn" data-tab="interesados">👥 Interesados</button>
+                <button class="tab-btn" data-tab="topografia">📐 Topografía</button>
+                <button class="tab-btn" data-tab="cartografia">🗺️ Cartografía</button>
+            </div>
+
+            <div id="mapa" class="tab-content active">
+                <div id="map"></div>
+                <p class="map-note">📍 Mapa de Unidades Espaciales - Haz clic en los polígonos para ver detalles</p>
+            </div>
+
+            <div id="unidades-administrativas" class="tab-content">
+                <div class="toolbar"><button onclick="showModal('admin')">➕ Nueva Unidad Administrativa</button></div>
+                <table id="tabla-admin" class="display"><thead><tr><th>ID</th><th>Código</th><th>Nombre</th><th>Tipo</th><th>Nivel</th><th>Acciones</th></tr></thead><tbody></tbody></table>
+            </div>
+
+            <div id="unidades-espaciales" class="tab-content">
+                <div class="toolbar"><button onclick="showModal('espacial')">➕ Nueva Unidad Espacial</button></div>
+                <table id="tabla-espacial" class="display"><thead><tr><th>ID</th><th>Folio Matrícula</th><th>Código Predial</th><th>Dirección</th><th>Área Terreno</th><th>Acciones</th></tr></thead><tbody></tbody></table>
+            </div>
+
+            <div id="interesados" class="tab-content">
+                <div class="toolbar"><button onclick="showModal('interesado')">➕ Nuevo Interesado</button></div>
+                <table id="tabla-interesados" class="display"><thead><tr><th>ID</th><th>Documento</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Acciones</th></tr></thead><tbody></tbody></table>
+            </div>
+
+            <div id="topografia" class="tab-content">
+                <div class="toolbar"><button onclick="showModal('topografia')">➕ Nueva Topografía</button></div>
+                <table id="tabla-topografia" class="display"><thead><tr><th>ID</th><th>Unidad Espacial ID</th><th>Tipo Levantamiento</th><th>Técnica</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody></tbody></table>
+            </div>
+
+            <div id="cartografia" class="tab-content">
+                <div class="toolbar"><button onclick="showModal('cartografia')">➕ Nueva Cartografía</button></div>
+                <table id="tabla-cartografia" class="display"><thead><tr><th>ID</th><th>Unidad Espacial ID</th><th>Tipo Mapa</th><th>Escala</th><th>Fecha Creación</th><th>Acciones</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- SECCIÓN 2: APRENDE (SINIC + UML) -->
+        <!-- ============================================ -->
+        <div id="seccion-aprende" class="seccion">
+            <div class="tabs-aprende">
+                <button class="tab-aprende active" data-tab-aprende="sinic">📚 Aprende SINIC</button>
+                <button class="tab-aprende" data-tab-aprende="uml">📊 Aprende UML</button>
+            </div>
+
+            <!-- Subpestaña: SINIC -->
+            <div id="sinic" class="tab-aprende-content active">
+                <div class="modulo-container">
+                    <h2>📚 Aprende SINIC - Marco Normativo Catastral</h2>
+                    
+                    <div class="tarjeta">
+                        <h3>📜 Resolución 301 del IGAC</h3>
+                        <p><strong>¿Qué es?</strong> Es la norma que establece el <strong>Modelo de Datos del Sistema Nacional de Información Catastral (SINIC)</strong> en Colombia.</p>
+                        <p><strong>Artículo de Definiciones - Términos clave:</strong></p>
+                        <ul>
+                            <li><strong>🏛️ Unidad Administrativa:</strong> División territorial (Departamento, Municipio, Vereda).</li>
+                            <li><strong>🏠 Unidad Espacial:</strong> Porción de territorio con interés catastral (predio, lote).</li>
+                            <li><strong>👤 Interesado:</strong> Persona natural o jurídica con derechos sobre una unidad espacial.</li>
+                            <li><strong>📐 Levantamiento Topográfico:</strong> Proceso de medición y representación de un terreno.</li>
+                            <li><strong>🗺️ Cartografía Catastral:</strong> Mapas que representan la información catastral.</li>
+                            <li><strong>🔢 Folio de Matrícula:</strong> Identificador único de un predio.</li>
+                        </ul>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>🌍 Estándares ISO 19152 - LADM (Land Administration Domain Model)</h3>
+                        <div class="grid-2">
+                            <div class="subcard"><h4>📘 ISO 19152-1:2024</h4><p><strong>Parte 1 - Marco Genérico:</strong> Define los conceptos fundamentales: partes interesadas, unidades administrativas, unidades espaciales y derechos.</p></div>
+                            <div class="subcard"><h4>📗 ISO 19152-2:2025</h4><p><strong>Parte 2 - Modelo de Tierras:</strong> Especifica los detalles para tierras rurales y urbanas, incluyendo valuación y usos del suelo.</p></div>
+                            <div class="subcard"><h4>📕 ISO 19152-3:2024</h4><p><strong>Parte 3 - Modelo Marítimo:</strong> Extiende LADM para la administración de zonas marítimas y costeras.</p></div>
+                            <div class="subcard"><h4>📙 ISO 19152-4:2025</h4><p><strong>Parte 4 - Servidumbre y Restricciones:</strong> Define cómo modelar limitaciones al derecho de propiedad.</p></div>
+                            <div class="subcard"><h4>📒 ISO 19152-5:2025</h4><p><strong>Parte 5 - Valuación:</strong> Especifica el modelo para la valuación de inmuebles.</p></div>
+                        </div>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>🔄 INTERLIS - Lenguaje de Intercambio de Datos</h3>
+                        <p><strong>¿Qué es INTERLIS?</strong> Es un lenguaje de modelado e intercambio diseñado específicamente para datos geoespaciales y catastrales.</p>
+                        <ul>
+                            <li><strong>📝 Modelado:</strong> Permite describir la estructura de los datos (clases, atributos, relaciones).</li>
+                            <li><strong>✅ Validación:</strong> Verifica que los datos cumplan con las reglas definidas.</li>
+                            <li><strong>🔄 Interoperabilidad:</strong> Facilita el intercambio de datos entre diferentes sistemas catastrales.</li>
+                        </ul>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>💾 XTF - eXtensible Transfer Format</h3>
+                        <p><strong>¿Qué es XTF?</strong> Es el <strong>formato de intercambio</strong> basado en INTERLIS. Es un archivo que contiene los datos estructurados según un modelo INTERLIS.</p>
+                        <ul>
+                            <li><strong>📦 Contenedor:</strong> Puede incluir múltiples clases y relaciones en un solo archivo.</li>
+                            <li><strong>🔄 Transferencia:</strong> Ideal para mover datos entre municipios, departamentos y el IGAC.</li>
+                            <li><strong>🔐 Integridad:</strong> Mantiene la integridad referencial y las reglas de negocio.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subpestaña: UML -->
+            <div id="uml" class="tab-aprende-content">
+                <div class="modulo-container">
+                    <h2>📊 Aprende UML - Unified Modeling Language</h2>
+                    
+                    <div class="tarjeta">
+                        <h3>🔍 ¿Qué es UML?</h3>
+                        <p><strong>UML (Unified Modeling Language)</strong> es un lenguaje estándar para visualizar, especificar, construir y documentar sistemas de software.</p>
+                        <p><strong>¿Por qué lo usamos en LADMCOL?</strong> El modelo LADMCOL SINIC está diseñado en UML, por lo que entender UML es clave para interpretar el modelo.</p>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>🏗️ Diagramas de Clases</h3>
+                        <p>Un <strong>Diagrama de Clases</strong> muestra la estructura estática de un sistema: sus clases, atributos, métodos y relaciones.</p>
+                        
+                        <h4>📦 Ejemplo de una Clase:</h4>
+                        <div class="ejemplo-clase">
+                            <div class="clase-nombre">🚗 Vehículo</div>
+                            <div class="clase-atributos"><strong>Atributos:</strong><br>- color: String<br>- modelo: int<br>- velocidadMax: double</div>
+                            <div class="clase-metodos"><strong>Métodos:</strong><br>+ acelerar(): void<br>+ frenar(): void</div>
+                        </div>
+                        
+                        <h4>🔗 Tipos de Relaciones:</h4>
+                        <ul>
+                            <li><strong>➡️ Asociación:</strong> Una clase conoce a otra (línea sólida).</li>
+                            <li><strong>⬅️ Herencia:</strong> Una clase hereda de otra (flecha con triángulo vacío).</li>
+                            <li><strong>🔹 Agregación:</strong> Relación "tiene un" (rombo vacío).</li>
+                            <li><strong>🔸 Composición:</strong> Relación "compuesto por" (rombo lleno).</li>
+                        </ul>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>🔢 Atributos en UML</h3>
+                        <p>Formato estándar: <code>visibilidad nombre: tipo = valorInicial</code></p>
+                        <ul>
+                            <li><strong>+</strong> = <span class="verde">public</span> (visible para todos)</li>
+                            <li><strong>-</strong> = <span class="rojo">private</span> (visible solo dentro de la clase)</li>
+                            <li><strong>#</strong> = <span class="naranja">protected</span> (visible en herencia)</li>
+                        </ul>
+                    </div>
+
+                    <div class="tarjeta">
+                        <h3>🏛️ Ejemplo: Clases en LADMCOL SINIC</h3>
+                        <pre>
+┌─────────────────────────────┐          ┌─────────────────────────────┐
+│     UnidadAdministrativa    │          │       UnidadEspacial        │
+├─────────────────────────────┤          ├─────────────────────────────┤
+│ - id: int                   │ 1      * │ - id: int                   │
+│ - codigo: String            │◄────────►│ - folioMatricula: String    │
+│ - nombre: String            │          │ - codigoPredial: String     │
+│ - tipo: String              │          │ - areaTerreno: double       │
+└─────────────────────────────┘          └─────────────────────────────┘
+
+┌─────────────────────────────┐          ┌─────────────────────────────┐
+│       Interesados           │          │        Derechos             │
+├─────────────────────────────┤          ├─────────────────────────────┤
+│ - id: int                   │ *      * │ - id: int                   │
+│ - tipoDocumento: String     │◄────────►│ - tipoDerecho: String       │
+│ - numeroDocumento: String   │          │ - porcentaje: double        │
+└─────────────────────────────┘          └─────────────────────────────┘
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para CRUD -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modal-title"></h2>
+            <form id="modal-form">
+                <div id="modal-fields"></div>
+                <button type="submit">💾 Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
